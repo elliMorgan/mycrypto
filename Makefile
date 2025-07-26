@@ -1,4 +1,4 @@
-OBJS=src/main.o src/nyx.o
+OBJS=src/main.o src/nyx.o src/galois.o
 TARGET=nyx
 INCLUDE=include
 CFLAGS=-I$(INCLUDE) -Werror -Wall -Wextra -Wpedantic
