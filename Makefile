@@ -9,6 +9,11 @@ all: fullclean $(TARGET) clean
 
 $(TARGET): $(OBJS)
 	gcc -o $(TARGET) $(CFLAGS) $(OBJS)
+	strip --strip-all $(TARGET)
+
+
+debug: CFLAGS += -DDEBUG
+debug: fullclean $(TARGET)
 
 
 %.o: %.c

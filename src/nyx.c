@@ -73,6 +73,9 @@ void sub_table(STATE_8_BIT *state8)
 }  //  void sub_table(STATE_8_BIT *state8)
 
 
+// void 
+
+
 void inv_sub_table(STATE_8_BIT *state8)
 
 
@@ -103,17 +106,58 @@ void inv_sub_table(STATE_8_BIT *state8)
 }  //  void inv_sub_table(STATE_8_BIT *state8)
 
 
+void shift_rows(STATE_64_BIT *state8)
+
+
+{
+
+
+	uint64_t temp;
+	temp = (*state8)[0][0];
+	(*state8)[0][0] = (*state8)[2][0];
+	(*state8)[1][0] = (*state8)[3][0];
+	(*state8)[2][0] = temp;
+	(*state8)[3][0] = (*state8)[1][0];
+
+
+
+	temp = (*state8)[0][1];
+	(*state8)[0][1] = (*state8)[1][1];
+	(*state8)[1][1] = (*state8)[2][1];
+	(*state8)[2][1] = (*state8)[3][1];
+	(*state8)[3][1] = temp;
+
+
+	temp = (*state8)[0][2];
+	(*state8)[0][2] = (*state8)[2][2];
+	(*state8)[1][2] = (*state8)[3][2];
+	(*state8)[2][2] = temp;
+	(*state8)[3][2] = (*state8)[1][2];
+
+
+	temp = (*state8)[0][3];
+	(*state8)[0][3] = (*state8)[2][3];
+	(*state8)[1][3] = (*state8)[3][3];
+	(*state8)[2][3] = temp;
+	(*state8)[3][3] = (*state8)[1][3];
+
+
+}  //  void shift_rows(STATE_64_BIT *state8)
+
+
 int nyx_encrypt(uint8_t *data, int data_size)
 
 
 {
 
 
-	// void
+	if ( data_size != 128 )
+		return INVALID_DATALENGTH;
+
+
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
+	// STATE_64_BIT *state64 = (STATE_64_BIT*)data;
 	sub_table(state8);
-	// (void)data;
-	(void)data_size;
 	return 0;
 
 
@@ -125,6 +169,9 @@ int nyx_decrypt(uint8_t *data, int data_size)
 
 {
 
+
+	if ( data_size != 128 )
+		return INVALID_DATALENGTH;
 
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
 	inv_sub_table(state8);
