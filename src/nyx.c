@@ -106,43 +106,93 @@ void inv_sub_table(STATE_8_BIT *state8)
 }  //  void inv_sub_table(STATE_8_BIT *state8)
 
 
-void shift_rows(STATE_64_BIT *state8)
+void mix_rows(STATE_64_BIT* state64)
 
 
 {
 
 
-	uint64_t temp;
-	temp = (*state8)[0][0];
-	(*state8)[0][0] = (*state8)[2][0];
-	(*state8)[1][0] = (*state8)[3][0];
-	(*state8)[2][0] = temp;
-	(*state8)[3][0] = (*state8)[1][0];
+	uint64_t tmp = (*state64)[0][0];
+	(*state64)[0][0] = (*state64)[1][0];
+	(*state64)[1][0] = (*state64)[2][0];
+	(*state64)[2][0] = (*state64)[3][0];
+	(*state64)[3][0] = tmp;
 
 
-
-	temp = (*state8)[0][1];
-	(*state8)[0][1] = (*state8)[1][1];
-	(*state8)[1][1] = (*state8)[2][1];
-	(*state8)[2][1] = (*state8)[3][1];
-	(*state8)[3][1] = temp;
-
-
-	temp = (*state8)[0][2];
-	(*state8)[0][2] = (*state8)[2][2];
-	(*state8)[1][2] = (*state8)[3][2];
-	(*state8)[2][2] = temp;
-	(*state8)[3][2] = (*state8)[1][2];
+	tmp = (*state64)[0][1];
+	(*state64)[0][1] = (*state64)[2][1];
+	(*state64)[2][1] = tmp;
+	
+	tmp = (*state64)[1][1];	
+	(*state64)[1][1] = (*state64)[3][1];
 
 
-	temp = (*state8)[0][3];
-	(*state8)[0][3] = (*state8)[2][3];
-	(*state8)[1][3] = (*state8)[3][3];
-	(*state8)[2][3] = temp;
-	(*state8)[3][3] = (*state8)[1][3];
+	(*state64)[3][1] = tmp;
+
+	
+	// // uint64_t tmp2 = (*state64)[1][2];
+	// // uint64_t tmp3 = (*state64)[2][2];
+	// // tmp = (*state64)[0][2];
+	// // (*state64)[0][2] = (*state64)[3][2];
+	// // (*state64)[1][2] = tmp;
+	// // (*state64)[2][2] = tmp2;
+	// // (*state64)[3][2] = tmp3;
+	tmp = (*state64)[3][2];
+	(*state64)[3][2] = (*state64)[2][2];
+	(*state64)[2][2] = (*state64)[1][2];
+	(*state64)[1][2] = (*state64)[0][2];
+	(*state64)[0][2] = tmp;
+
+	
+	tmp = (*state64)[0][3];
+	(*state64)[0][3] = (*state64)[1][3];
+	(*state64)[1][3] = (*state64)[2][3];
+	(*state64)[2][3] = (*state64)[3][3];
+	(*state64)[3][3] = tmp;
 
 
-}  //  void shift_rows(STATE_64_BIT *state8)
+}  //  void mix_rows(STATE_64_BIT *state64)
+
+
+void inv_mix_rows(STATE_64_BIT *state64)
+
+
+{
+
+
+	uint64_t tmp = (*state64)[3][0];
+
+
+	(*state64)[3][0] = (*state64)[2][0];
+	(*state64)[2][0] = (*state64)[1][0];
+	(*state64)[1][0] = (*state64)[0][0];
+	(*state64)[0][0] = tmp;
+
+
+	tmp = (*state64)[3][1];
+	(*state64)[3][1] = (*state64)[1][1];
+	(*state64)[1][1] = tmp;
+
+	tmp = (*state64)[2][1];
+	(*state64)[2][1] = (*state64)[0][1];
+	(*state64)[0][1] = tmp;
+
+
+	tmp = (*state64)[3][2];
+	(*state64)[3][2] = (*state64)[0][2];
+	(*state64)[0][2] = (*state64)[1][2];
+	(*state64)[1][2] = (*state64)[2][2];
+	(*state64)[2][2] = tmp;
+
+
+	tmp = (*state64)[0][3];
+	(*state64)[0][3] = (*state64)[3][3];
+	(*state64)[3][3] = (*state64)[2][3];
+	(*state64)[2][3] = (*state64)[1][3];
+	(*state64)[1][3] = tmp;
+
+
+}  //  void inv_mix_rows(STATE_64_BIT *state64)
 
 
 int nyx_encrypt(uint8_t *data, int data_size)
@@ -156,8 +206,9 @@ int nyx_encrypt(uint8_t *data, int data_size)
 
 
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
-	// STATE_64_BIT *state64 = (STATE_64_BIT*)data;
+	STATE_64_BIT *state64 = (STATE_64_BIT*)data;
 	sub_table(state8);
+	mix_rows(state64);
 	return 0;
 
 
@@ -174,7 +225,9 @@ int nyx_decrypt(uint8_t *data, int data_size)
 		return INVALID_DATALENGTH;
 
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
+	STATE_64_BIT *state64 = (STATE_64_BIT*)data;
 	inv_sub_table(state8);
+	inv_mix_rows(state64);
 	// (void)data;
 	(void)data_size;
 	// (void)test;
