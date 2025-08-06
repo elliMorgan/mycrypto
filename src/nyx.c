@@ -195,6 +195,62 @@ void inv_mix_rows(STATE_64_BIT *state64)
 }  //  void inv_mix_rows(STATE_64_BIT *state64)
 
 
+void mix_columns(STATE_64_BIT *state64)
+
+
+{
+
+
+	for ( int i = 0; i < 4; i++ )
+
+
+	{
+
+
+		uint64_t r0 = (*state64)[0][i];
+		uint64_t r1 = (*state64)[1][i];
+		uint64_t r2 = (*state64)[2][i];
+		uint64_t r3 = (*state64)[3][i];
+		(*state64)[0][i] = gmul(0x2, r0) ^ gmul(0x3, r1) ^ r2 ^ r3;
+		(*state64)[1][i] = r0 ^ gmul(0x2, r1) ^ gmul(0x3, r2) ^ r3;
+		(*state64)[2][i] = r0 ^ r1 ^ gmul(0x2, r2) ^ gmul(0x3, r3);
+		(*state64)[3][i] = gmul(0x3, r0) ^ r1 ^ r2 ^ gmul(0x2, r3);
+
+
+	}  //  for ( int i = 0; i < 4; i++ )
+
+
+}  //  void mix_columns(STATE_64_BIT *state64)
+
+
+void inv_mix_columns(STATE_64_BIT *state64)
+
+
+{
+
+
+	for ( int i = 0; i < 4; i++ )
+
+
+	{
+
+
+		uint64_t r0 = (*state64)[0][i];
+		uint64_t r1 = (*state64)[1][i];
+		uint64_t r2 = (*state64)[2][i];
+		uint64_t r3 = (*state64)[3][i];		
+		(*state64)[0][i] = gmul(0xe, r0) ^ gmul(0xb, r1) ^ gmul(0xd, r2) ^ gmul(0x9, r3);
+		(*state64)[1][i] = gmul(0x9, r0) ^ gmul(0xe, r1) ^ gmul(0xb, r2) ^ gmul(0xd, r3);
+		(*state64)[2][i] = gmul(0xd, r0) ^ gmul(0x9, r1) ^ gmul(0xe, r2) ^ gmul(0xb, r3);
+		(*state64)[3][i] = gmul(0xb, r0) ^ gmul(0xd, r1) ^ gmul(0x9, r2) ^ gmul(0xe, r3);
+
+
+	}  //  for ( int i = 0; i < 4; i++ )
+
+
+}  //  void inv_mix_columns(STATE_64_BIT *state64)
+
+
 int nyx_encrypt(uint8_t *data, int data_size)
 
 
@@ -209,6 +265,7 @@ int nyx_encrypt(uint8_t *data, int data_size)
 	STATE_64_BIT *state64 = (STATE_64_BIT*)data;
 	sub_table(state8);
 	mix_rows(state64);
+	mix_columns(state64);
 	return 0;
 
 
@@ -226,8 +283,9 @@ int nyx_decrypt(uint8_t *data, int data_size)
 
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
 	STATE_64_BIT *state64 = (STATE_64_BIT*)data;
-	inv_sub_table(state8);
+	inv_mix_columns(state64);
 	inv_mix_rows(state64);
+	inv_sub_table(state8);
 	// (void)data;
 	(void)data_size;
 	// (void)test;

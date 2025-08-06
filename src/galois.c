@@ -31,27 +31,56 @@ uint64_t gmul(uint64_t n1, uint64_t n2)
 {
 
 
-	// uint64_t accumulator = 0;
+	uint64_t accumulator = 0;
 
 
-	// while ( n1 && n2 )
+	for ( int i = 0; i < 64; i++ )
 
 
-	// {
+	{
 
 
-	// 	if ( n2 & 1 )
-	// 		accumulator^=n1;
-	// 	if ( a & 0x10000000000000000 )
-	// 		n1 = (n1 << 1)^0x1000000000000001BULL;
-	// 	else
-	// 		n1<<=1;
-	// 	n2 >>= 1;
+		if ( n2 & 1 )
+			accumulator^=n1;
+		uint64_t high_bit = n1 & 0x8000000000000000ULL;
+		n1<<=1;
+		if ( high_bit )
+			n1^=0x1B;
+		n2>>=1;
 
-	// }  //  while ( n1 && n2 )
-	uint64_t m = n1*n2;
-	return (m)^(((m>>63)&1)*0x1B);
+
+	}  //  for ( int i = 0; i < 64; i++ )
+
+
+	return accumulator;
 
 
 }  //  uint64_t gmul(uint64_t n1, uint64_t n2)
+
+
+uint64_t gpow(uint64_t n1, uint64_t n2)
+
+
+{
+
+
+    uint64_t result = 1;
+    while ( n2 )
+
+
+    {
+  
+
+        if ( n2 & 1 ) result = gmul(result, n1);
+        n1 = gmul(n1, n1);
+        n2 >>= 1;
+  
+
+    }  //  while ( n2 )
+
+
+    return result;
+
+
+}  //  uint64_t gpow(uint64_t n1, uint64_t n2)
 

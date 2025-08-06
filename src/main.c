@@ -7,8 +7,8 @@ int test()
 {
 
 
-	uint64_t n1 = 0x4901;
-	uint64_t n2 = 0x2048;
+	uint64_t n1 = 0x2;
+	// uint64_t n2 = 0x2;
 	// uint64_t added = xtime(n1);
 	// uint8_t data[128];
 	// uint8_t original[128];
@@ -32,7 +32,7 @@ int test()
 
 
 	// return memcmp(data, original, sizeof(data)) | r1 | r2;
-	DEBUGSTATUS("0x%.2lX * 0x%.2lX = 0x%.2lX\n", n1, n2, gadd(n1, n2));
+	DEBUGSTATUS("POLY MULT INV OF 0x%.2lX = 0x%.2lX\n", n1, gpow(n1, 0xFFFFFFFFFFFFFFFEULL));
 
 	return 0;
 
