@@ -2,7 +2,7 @@
 
 
 uint8_t lookup_table[] = {
-//      0x0   0x1   0x2   0x3   0x4   0x5   0x6   0x7   0x8   0x9   0xa   0xb   0xc   0xd   0xe   0xf   
+//  0x0   0x1   0x2   0x3   0x4   0x5   0x6   0x7   0x8   0x9   0xa   0xb   0xc   0xd   0xe   0xf   
 	0xcd, 0x88, 0x2f, 0xd5, 0xc4, 0xd , 0xcb, 0x93, 0x90, 0x15, 0x51, 0xf2, 0x9f, 0xf , 0x4a, 0xad,   //  0x0
 	0xe , 0xec, 0x8e, 0x8a, 0x36, 0x3 , 0x89, 0xd3, 0x63, 0x3c, 0x81, 0x49, 0xf0, 0x7c, 0xa5, 0x57,   //  0x1
 	0xd1, 0x76, 0xdb, 0x47, 0xbe, 0xb3, 0xe9, 0x99, 0x92, 0xa0, 0xd4, 0x6 , 0x7d, 0xc6, 0xaa, 0xbd,   //  0x2
@@ -21,7 +21,7 @@ uint8_t lookup_table[] = {
 	0x4e, 0x1d, 0x46, 0xaf, 0xa9, 0x82, 0xb0, 0x4d, 0x30, 0x77, 0xe3, 0x69, 0x14, 0x65, 0x34, 0x33,   //  0xf
 };
 uint8_t reverse_lookup_table[] = {
-//      0x0   0x1   0x2   0x3   0x4   0x5   0x6   0x7   0x8   0x9   0xa   0xb   0xc   0xd   0xe   0xf   
+//  0x0   0x1   0x2   0x3   0x4   0x5   0x6   0x7   0x8   0x9   0xa   0xb   0xc   0xd   0xe   0xf   
 	0xb3, 0x49, 0x58, 0x15, 0xbc, 0x9a, 0x2b, 0xc3, 0xee, 0x83, 0x4f, 0xd6, 0xdf, 0x5 , 0x10, 0xd ,   //  0x0
 	0x3a, 0xe4, 0xb0, 0x9e, 0xfc, 0x9 , 0x38, 0x35, 0x31, 0xc8, 0xd2, 0xd3, 0x6e, 0xf1, 0x99, 0x68,   //  0x1
 	0x3d, 0xc5, 0xe1, 0xc1, 0xa2, 0xdc, 0xad, 0x45, 0x6d, 0x89, 0xa1, 0x84, 0x37, 0x5f, 0xb6, 0x2 ,   //  0x2
@@ -255,46 +255,256 @@ void inv_mix_columns(STATE_64_BIT *state64)
 }  //  void inv_mix_columns(STATE_64_BIT *state64)
 
 
-int nyx_encrypt(uint8_t *data, int data_size)
+void AddKey(uint64_t *state64, uint64_t *key, int nmemb_key)
 
 
 {
 
 
+	for ( int i = 0; i < nmemb_key; i++ )
+		state64[i%16]^=key[i];
+
+
+}  //  void AddKey(STATE_64_BIT *state64, uint64_t *key, int nmemb_key)
+
+
+uint64_t keysum(uint64_t *key, int keysize)
+
+
+{
+
+
+	// DEBUGSTATUS("Summing up key (%d elements)\n", keysize);
+	uint64_t ks = 0;
+	for ( int i = 0; i < keysize; i++ )
+
+
+	{
+
+
+		ks^=key[i];
+
+
+	}  //  for ( int i = 0; i < keysize; i++ )
+	// DEBUGGOOD("Key summed.\n");
+
+
+	// DEBUGSTATUS("Returning\n");
+	return ks;
+
+
+}  //  uint64_t keysum(uint64_t *key, int keysize)
+
+
+#define ROTL8(x,shift) ((uint8_t) ((x) << (shift)) | ((x) >> (8 - (shift))))
+
+
+uint8_t determine_crypto_ops(int ks, int r)
+
+
+{
+
+
+	int c = 0;
+	int d = 0xff;
+	do
+
+
+	{
+
+
+		c^=(ks^r);
+		c^=(c<<(r^1));
+		c^=(c<<(r^2));
+		c^=(c<<(r^3));
+		c^=(c<<(r^4));
+		d^=((c & d) ? d^c : (d<<2)^d^c);
+
+
+	} while ( c > 0 );
+
+	return lookup_table[(uint8_t)(((ROTL8(ks, 1) ^ ROTL8(ks, 2) ^ ROTL8(ks, 3) ^ ROTL8(ks, 4) ^ ROTL8(ks, 5) ^ ks) | ( ROTL8(r, 1) ^ ROTL8(r, 2) ^ ROTL8(r, 3) ^ ROTL8(r, 4) ^ ROTL8(r, 5) ^ r)))];
+
+
+}  //  int determine_crypto_ops(int ks, int r)
+
+
+int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
+
+
+{
+
+
+	DEBUGSTATUS("Encrypting\n");
 	if ( data_size != 128 )
 		return INVALID_DATALENGTH;
 
 
+	// if ( keysize != 1028 && keysize != 2056 && keysize != 4112 )
+	// 	return INVALID_KEYLENGTH;
+
+
+	int Nr = (keysize^0x40);
+	// (void)key;
+
+
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
 	STATE_64_BIT *state64 = (STATE_64_BIT*)data;
-	sub_table(state8);
-	mix_rows(state64);
-	mix_columns(state64);
+	uint64_t ks = keysum((uint64_t*)key, keysize/sizeof(uint64_t));
+	// DEBUGSTATUS("Out\n");
+
+
+	for ( int r = 0; r < Nr; r++ )
+
+
+	{
+
+
+		// DEBUGGOOD("Round: %d\n", r);
+		// DEBUGSTATUS("Doing switch\n");
+		int o = determine_crypto_ops(ks, r);
+		// DEBUGGOOD("O: %.2X\n", o);
+		switch ( (o) % 5 )
+
+
+		{
+
+
+		case 0x0:
+			// DEBUGGOOD("0\n");
+			sub_table(state8);
+			mix_rows(state64);
+			mix_columns(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			break;
+		case 0x1:
+			// DEBUGGOOD("1\n");
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			mix_columns(state64);
+			mix_rows(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			mix_rows(state64);
+			mix_columns(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			break;
+		case 0x2:
+			// DEBUGGOOD("2\n");
+			mix_columns(state64);
+			mix_rows(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			mix_columns(state64);
+			mix_rows(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			break;
+		default:
+			// DEBUGGOOD("Default\n");
+			mix_columns(state64);
+			mix_columns(state64);
+			mix_rows(state64);
+			mix_columns(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			break;
+
+
+		}  //  switch ( ks % r )
+
+
+	}  //  for ( int r = 0; r < Nr; r++ )
+
+
+	DEBUGGOOD("Encrypted\n");
+
+
 	return 0;
 
 
-}  //  int nyx_encrypt(uint8_t *data, int data_size)
+}  //  int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
-int nyx_decrypt(uint8_t *data, int data_size)
+int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 {
 
 
+	DEBUGGOOD("Decrypting\n");
 	if ( data_size != 128 )
 		return INVALID_DATALENGTH;
 
+
+	// if ( keysize != 1028 && keysize != 2056 && keysize != 4112 )
+	// 	return INVALID_KEYLENGTH;
+
+
+	int Nr = (keysize^0x40);
+	// uint64_t *key64 = (uint64_t*)key;
+	// (void)key64;
+
+
+	uint64_t ks = keysum((uint64_t*)key, keysize/sizeof(uint64_t));
 	STATE_8_BIT *state8 = (STATE_8_BIT*)data;
 	STATE_64_BIT *state64 = (STATE_64_BIT*)data;
-	inv_mix_columns(state64);
-	inv_mix_rows(state64);
-	inv_sub_table(state8);
+
+
+	for ( int r = Nr-1; r >= 0; r-- )
+
+
+	{
+
+
+		// DEBUGSTATUS("%ld\n", ks % (r+1));
+
+
+		switch ( determine_crypto_ops(ks, r) % (5) )
+
+
+		{
+
+
+		case 0:
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			inv_mix_columns(state64);
+			inv_mix_rows(state64);
+			inv_sub_table(state8);
+			break;
+		case 1:
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			inv_mix_columns(state64);
+			inv_mix_rows(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			inv_mix_rows(state64);
+			inv_mix_columns(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			break;
+		case 2:
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			inv_mix_rows(state64);
+			inv_mix_columns(state64);
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			inv_mix_rows(state64);
+			inv_mix_columns(state64);
+			break;
+		default:
+			AddKey((uint64_t*)state64, (uint64_t*)key, keysize/sizeof(uint64_t));
+			inv_mix_columns(state64);
+			inv_mix_rows(state64);
+			inv_mix_columns(state64);
+			inv_mix_columns(state64);
+			break;
+
+
+		}  //  switch ( ks % (r+1) )
+
+
+	}  //  for ( int r = Nr; r >= 0; r-- )
+	DEBUGGOOD("Decrypted\n");
+
+
 	// (void)data;
 	(void)data_size;
 	// (void)test;
 	return 0;
 
 
-}  //  int nyx_decrypt(uint8_t *data, int data_size)
+}  //  int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 

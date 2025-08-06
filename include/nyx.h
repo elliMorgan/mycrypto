@@ -45,8 +45,8 @@ typedef uint8_t STATE_8_BIT[4][32];
 typedef uint64_t STATE_64_BIT[4][4];
 
 
-int nyx_encrypt(uint8_t *data, int data_size);
-int nyx_decrypt(uint8_t *data, int data_size);
+int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize);
+int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize);
 void sub_table(STATE_8_BIT *state8);
 
 
