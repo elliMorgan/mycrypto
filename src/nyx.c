@@ -211,10 +211,12 @@ void mix_columns(STATE_64_BIT *state64)
 		uint64_t r1 = (*state64)[1][i];
 		uint64_t r2 = (*state64)[2][i];
 		uint64_t r3 = (*state64)[3][i];
-		(*state64)[0][i] = gmul(0x2, r0) ^ gmul(0x3, r1) ^ r2 ^ r3;
-		(*state64)[1][i] = r0 ^ gmul(0x2, r1) ^ gmul(0x3, r2) ^ r3;
-		(*state64)[2][i] = r0 ^ r1 ^ gmul(0x2, r2) ^ gmul(0x3, r3);
-		(*state64)[3][i] = gmul(0x3, r0) ^ r1 ^ r2 ^ gmul(0x2, r3);
+
+
+		(*state64)[0][i] = gmul(0xf, r0) ^ gmul(0x8, r1) ^ gmul(0x1, r2) ^ gmul(0x3, r3);
+		(*state64)[1][i] = gmul(0x3, r0) ^ gmul(0xf, r1) ^ gmul(0x8, r2) ^ gmul(0x1, r3);
+		(*state64)[2][i] = gmul(0x1, r0) ^ gmul(0x3, r1) ^ gmul(0xf, r2) ^ gmul(0x8, r3);
+		(*state64)[3][i] = gmul(0x8, r0) ^ gmul(0x1, r1) ^ gmul(0x3, r2) ^ gmul(0xf, r3);
 
 
 	}  //  for ( int i = 0; i < 4; i++ )
@@ -239,10 +241,12 @@ void inv_mix_columns(STATE_64_BIT *state64)
 		uint64_t r1 = (*state64)[1][i];
 		uint64_t r2 = (*state64)[2][i];
 		uint64_t r3 = (*state64)[3][i];		
-		(*state64)[0][i] = gmul(0xe, r0) ^ gmul(0xb, r1) ^ gmul(0xd, r2) ^ gmul(0x9, r3);
-		(*state64)[1][i] = gmul(0x9, r0) ^ gmul(0xe, r1) ^ gmul(0xb, r2) ^ gmul(0xd, r3);
-		(*state64)[2][i] = gmul(0xd, r0) ^ gmul(0x9, r1) ^ gmul(0xe, r2) ^ gmul(0xb, r3);
-		(*state64)[3][i] = gmul(0xb, r0) ^ gmul(0xd, r1) ^ gmul(0x9, r2) ^ gmul(0xe, r3);
+
+
+		(*state64)[0][i] = gmul(8319119876378817396, r0) ^ gmul(2531906049332683554, r1) ^ gmul(3978709506094217014, r2) ^ gmul(3617008641903833650, r3);
+		(*state64)[1][i] = gmul(3617008641903833650, r0) ^ gmul(8319119876378817396, r1) ^ gmul(2531906049332683554, r2) ^ gmul(3978709506094217014, r3);
+		(*state64)[2][i] = gmul(3978709506094217014, r0) ^ gmul(3617008641903833650, r1) ^ gmul(8319119876378817396, r2) ^ gmul(2531906049332683554, r3);
+		(*state64)[3][i] = gmul(2531906049332683554, r0) ^ gmul(3978709506094217014, r1) ^ gmul(3617008641903833650, r2) ^ gmul(8319119876378817396, r3);
 
 
 	}  //  for ( int i = 0; i < 4; i++ )
