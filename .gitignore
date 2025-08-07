@@ -3,4 +3,6 @@ nyx
 # calculate_irreducible_polynomial.py
 # find_perfect_square.py
 # gen_lookup_table.py
+test
+libnyx.a
 scripts

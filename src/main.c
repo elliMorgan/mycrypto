@@ -1,6 +1,6 @@
 #include <nyx.h>
 
-
+#ifdef TEST
 int test()
 
 
@@ -73,5 +73,5 @@ int main(int argc, char** argv)
 
 
 }  //  int main(int argc, char** argv)
-
+#endif
 
