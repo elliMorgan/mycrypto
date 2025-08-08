@@ -1,4 +1,6 @@
+.gitignore
 *.o
+*.a
 nyx
 # calculate_irreducible_polynomial.py
 # find_perfect_square.py
