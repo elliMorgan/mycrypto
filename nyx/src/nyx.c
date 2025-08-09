@@ -1,4 +1,4 @@
-#include <nyx.h>
+#include <mycrypto.h>
 
 
 uint8_t lookup_table[] = {
@@ -336,6 +336,7 @@ int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 	DEBUGSTATUS("Encrypting\n");
+	// PRINT_HEX(key, (long unsigned int)keysize);
 	if ( data_size != 128 )
 		return INVALID_DATALENGTH;
 
@@ -428,6 +429,7 @@ int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 	DEBUGGOOD("Decrypting\n");
+	PRINT_HEX(key, (long unsigned int)keysize);
 	if ( data_size != 128 )
 		return INVALID_DATALENGTH;
 
@@ -507,4 +509,59 @@ int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 }  //  int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
+
+
+int nyx_block_init(uint8_t *key, int keysize, PNYX_CIPHER pNyxCipher)
+
+
+{
+
+
+	DEBUGSTATUS("Initializing nyx.\n");
+	pNyxCipher->key = key;
+	pNyxCipher->keysize = keysize;
+	return 0;
+
+
+}  //  int nyx_block_init(uint8_t *key, int keysize, PNYX_CIPHER pNyxCipher)
+
+
+int nyx_block_encrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
+
+
+{
+
+
+	DEBUGSTATUS("Block encrypting\n");
+	return nyx_encrypt(data, data_size, pNyxCipher->key, pNyxCipher->keysize);
+	DEBUGGOOD("Encrypted\n");
+
+
+}  //  int nyx_block_encrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
+
+
+int nyx_block_decrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
+
+
+{
+
+
+	return nyx_decrypt(data, data_size, pNyxCipher->key, pNyxCipher->keysize);
+
+
+}  //  int nyx_block_decrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
+
+
+int nyx_block_destructor(PNYX_CIPHER pNyxCipher)
+
+
+{
+
+
+	(void)pNyxCipher;
+	return 0;
+
+
+}  //  int nyx_block_destructor(PNYX_CIPHER pNyxCipher)
+
 

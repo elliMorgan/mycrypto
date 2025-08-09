@@ -1,11 +1,8 @@
 #ifndef NYX_H
 #define NYX_H
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-#include <unistd.h>
-#include <galois.h>
+#include <mycrypto.h>
+// #include <block_base.h>
+
 
 #define PUCHAR unsigned char*
 
@@ -45,25 +42,33 @@ typedef uint8_t STATE_8_BIT[4][32];
 typedef uint64_t STATE_64_BIT[4][4];
 
 
-int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize);
-int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize);
-void sub_table(STATE_8_BIT *state8);
 
-
-#define BLOCK_SIZE 128
-
-
-enum ERROR_CODES 
+typedef struct
 
 
 {
 
 
-	INVALID_DATALENGTH=1,
-	INVALID_KEYLENGTH,
+	int keysize;
+	uint8_t *key;
 
 
-};
+} NYX_CIPHER, *PNYX_CIPHER;
+
+
+
+int nyx_block_init(uint8_t *key, int keysize, PNYX_CIPHER pNyxCipher);
+int nyx_block_encrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher);
+int nyx_block_decrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher);
+int nyx_block_destructor(PNYX_CIPHER pNyxCipher);
+
+
+int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize);
+int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize);
+// void sub_table(STATE_8_BIT *state8);
+
+
+#define BLOCK_SIZE 128
 
 
 #endif

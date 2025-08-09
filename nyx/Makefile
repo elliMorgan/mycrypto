@@ -24,7 +24,7 @@ $(TEST): debug
 $(TARGET): $(OBJS)
 # 	gcc -o $(TARGET) $(CFLAGS) $(OBJS)
 # 	strip --strip-all $(TARGET)
-	echo Building $(TARGET) $(OBJS)
+	echo Building $(TARGET) from $(OBJS)
 	$(AR) $(ARFLAGS) $(TARGET) $(OBJS)
 
 

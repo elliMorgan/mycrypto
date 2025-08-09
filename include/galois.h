@@ -1,6 +1,6 @@
 #ifndef GALOIS_H
 #define GALOIS_H
-#include <nyx.h>
+#include <mycrypto.h>
 
 
 // m(x) = x^64 + x^4 + x^3 + x + 1 = 10000000000000000000000000000000000000000000000000000000000011011
