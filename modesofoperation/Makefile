@@ -1,4 +1,4 @@
-INCLUDE=include
+INCLUDE=../include
 OBJS=src/cbc.o src/lbc.o
 CC=gcc
 AR=ar

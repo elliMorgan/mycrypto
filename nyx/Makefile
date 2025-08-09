@@ -4,7 +4,7 @@ ARFLAGS=rcs
 TARGET=libnyx.a
 TESTOBJS=src/main.o
 TEST=test
-INCLUDE=include
+INCLUDE=../include
 CFLAGS=-I$(INCLUDE) -Werror -Wall -Wextra -Wpedantic
 
 
