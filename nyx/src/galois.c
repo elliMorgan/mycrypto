@@ -1,4 +1,4 @@
-#include <nyx.h>
+#include <mycrypto.h>
 
 
 uint64_t gadd64(uint64_t n1, uint64_t n2)

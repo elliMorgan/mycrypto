@@ -1,7 +1,20 @@
 #include <mycrypto.h>
 
 
-uint8_t lookup_table[] = {
+typedef struct
+
+
+{
+
+
+	int keysize;
+	uint8_t *key;
+
+
+} CIPHER_BLOCK_STATE, *PCIPHER_BLOCK_STATE;
+
+
+static uint8_t lookup_table[] = {
 //  0x0   0x1   0x2   0x3   0x4   0x5   0x6   0x7   0x8   0x9   0xa   0xb   0xc   0xd   0xe   0xf   
 	0xcd, 0x88, 0x2f, 0xd5, 0xc4, 0xd , 0xcb, 0x93, 0x90, 0x15, 0x51, 0xf2, 0x9f, 0xf , 0x4a, 0xad,   //  0x0
 	0xe , 0xec, 0x8e, 0x8a, 0x36, 0x3 , 0x89, 0xd3, 0x63, 0x3c, 0x81, 0x49, 0xf0, 0x7c, 0xa5, 0x57,   //  0x1
@@ -20,7 +33,9 @@ uint8_t lookup_table[] = {
 	0xd2, 0x22, 0xc2, 0x31, 0x11, 0xb4, 0xa7, 0xb8, 0x98, 0x78, 0x9c, 0xae, 0x3b, 0xc5, 0x8 , 0xe6,   //  0xe
 	0x4e, 0x1d, 0x46, 0xaf, 0xa9, 0x82, 0xb0, 0x4d, 0x30, 0x77, 0xe3, 0x69, 0x14, 0x65, 0x34, 0x33,   //  0xf
 };
-uint8_t reverse_lookup_table[] = {
+
+
+static uint8_t reverse_lookup_table[] = {
 //  0x0   0x1   0x2   0x3   0x4   0x5   0x6   0x7   0x8   0x9   0xa   0xb   0xc   0xd   0xe   0xf   
 	0xb3, 0x49, 0x58, 0x15, 0xbc, 0x9a, 0x2b, 0xc3, 0xee, 0x83, 0x4f, 0xd6, 0xdf, 0x5 , 0x10, 0xd ,   //  0x0
 	0x3a, 0xe4, 0xb0, 0x9e, 0xfc, 0x9 , 0x38, 0x35, 0x31, 0xc8, 0xd2, 0xd3, 0x6e, 0xf1, 0x99, 0x68,   //  0x1
@@ -43,7 +58,7 @@ uint8_t reverse_lookup_table[] = {
 };
 
 
-void sub_table(STATE_8_BIT *state8)
+static void sub_table(STATE_8_BIT *state8)
 
 
 {
@@ -70,13 +85,13 @@ void sub_table(STATE_8_BIT *state8)
 	}  //  for ( int i = 0; i < 4; i++ )
 
 
-}  //  void sub_table(STATE_8_BIT *state8)
+}  //  static void sub_table(STATE_8_BIT *state8)
 
 
 // void 
 
 
-void inv_sub_table(STATE_8_BIT *state8)
+static void inv_sub_table(STATE_8_BIT *state8)
 
 
 {
@@ -103,10 +118,10 @@ void inv_sub_table(STATE_8_BIT *state8)
 	}  //  for ( int i = 0; i < 4; i++ )
 
 
-}  //  void inv_sub_table(STATE_8_BIT *state8)
+}  //  static void inv_sub_table(STATE_8_BIT *state8)
 
 
-void mix_rows(STATE_64_BIT* state64)
+static void mix_rows(STATE_64_BIT* state64)
 
 
 {
@@ -151,10 +166,10 @@ void mix_rows(STATE_64_BIT* state64)
 	(*state64)[3][3] = tmp;
 
 
-}  //  void mix_rows(STATE_64_BIT *state64)
+}  //  static void mix_rows(STATE_64_BIT* state64)
 
 
-void inv_mix_rows(STATE_64_BIT *state64)
+static void inv_mix_rows(STATE_64_BIT *state64)
 
 
 {
@@ -192,10 +207,10 @@ void inv_mix_rows(STATE_64_BIT *state64)
 	(*state64)[1][3] = tmp;
 
 
-}  //  void inv_mix_rows(STATE_64_BIT *state64)
+}  //  static void inv_mix_rows(STATE_64_BIT *state64)
 
 
-void mix_columns(STATE_64_BIT *state64)
+static void mix_columns(STATE_64_BIT *state64)
 
 
 {
@@ -222,10 +237,10 @@ void mix_columns(STATE_64_BIT *state64)
 	}  //  for ( int i = 0; i < 4; i++ )
 
 
-}  //  void mix_columns(STATE_64_BIT *state64)
+}  //  static void mix_columns(STATE_64_BIT *state64)
 
 
-void inv_mix_columns(STATE_64_BIT *state64)
+static void inv_mix_columns(STATE_64_BIT *state64)
 
 
 {
@@ -252,10 +267,10 @@ void inv_mix_columns(STATE_64_BIT *state64)
 	}  //  for ( int i = 0; i < 4; i++ )
 
 
-}  //  void inv_mix_columns(STATE_64_BIT *state64)
+}  //  static void inv_mix_columns(STATE_64_BIT *state64)
 
 
-void AddKey(uint64_t *state64, uint64_t *key, int nmemb_key)
+static void AddKey(uint64_t *state64, uint64_t *key, int nmemb_key)
 
 
 {
@@ -265,10 +280,10 @@ void AddKey(uint64_t *state64, uint64_t *key, int nmemb_key)
 		state64[i%16]^=key[i];
 
 
-}  //  void AddKey(STATE_64_BIT *state64, uint64_t *key, int nmemb_key)
+}  //  static void AddKey(uint64_t *state64, uint64_t *key, int nmemb_key)
 
 
-uint64_t keysum(uint64_t *key, int keysize)
+static uint64_t keysum(uint64_t *key, int keysize)
 
 
 {
@@ -293,13 +308,13 @@ uint64_t keysum(uint64_t *key, int keysize)
 	return ks;
 
 
-}  //  uint64_t keysum(uint64_t *key, int keysize)
+}  //  static uint64_t keysum(uint64_t *key, int keysize)
 
 
 #define ROTL8(x,shift) ((uint8_t) ((x) << (shift)) | ((x) >> (8 - (shift))))
 
 
-uint8_t determine_crypto_ops(int ks, int r)
+static uint8_t determine_crypto_ops(int ks, int r)
 
 
 {
@@ -326,10 +341,10 @@ uint8_t determine_crypto_ops(int ks, int r)
 	return lookup_table[(uint8_t)(((ROTL8(ks, 1) ^ ROTL8(ks, 2) ^ ROTL8(ks, 3) ^ ROTL8(ks, 4) ^ ROTL8(ks, 5) ^ ks) | ( ROTL8(r, 1) ^ ROTL8(r, 2) ^ ROTL8(r, 3) ^ ROTL8(r, 4) ^ ROTL8(r, 5) ^ r)))];
 
 
-}  //  int determine_crypto_ops(int ks, int r)
+}  //  static uint8_t determine_crypto_ops(int ks, int r)
 
 
-int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
+static int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 {
@@ -419,10 +434,10 @@ int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 	return 0;
 
 
-}  //  int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
+}  //  static int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
-int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
+static int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 {
@@ -508,60 +523,64 @@ int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 	return 0;
 
 
-}  //  int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
+}  //  static int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
-int nyx_block_init(uint8_t *key, int keysize, PNYX_CIPHER pNyxCipher)
+static int block_init(uint8_t *key, int keysize, PCIPHER_BLOCK_STATE pCipherBlockState)
 
 
 {
 
 
 	DEBUGSTATUS("Initializing nyx.\n");
-	pNyxCipher->key = key;
-	pNyxCipher->keysize = keysize;
+	pCipherBlockState->key = key;
+	pCipherBlockState->keysize = keysize;
 	return 0;
 
 
-}  //  int nyx_block_init(uint8_t *key, int keysize, PNYX_CIPHER pNyxCipher)
+}  //  static int block_init(uint8_t *key, int keysize, PCIPHER_BLOCK_STATE pCipherBlockState)
 
 
-int nyx_block_encrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
-
-
-{
-
-
-	DEBUGSTATUS("Block encrypting\n");
-	return nyx_encrypt(data, data_size, pNyxCipher->key, pNyxCipher->keysize);
-	DEBUGGOOD("Encrypted\n");
-
-
-}  //  int nyx_block_encrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
-
-
-int nyx_block_decrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
+static int block_encrypt(uint8_t *data, int data_size, PCIPHER_BLOCK_STATE pCipherBlockState)
 
 
 {
 
 
-	return nyx_decrypt(data, data_size, pNyxCipher->key, pNyxCipher->keysize);
+	return nyx_encrypt(data, data_size, pCipherBlockState->key, pCipherBlockState->keysize);
 
 
-}  //  int nyx_block_decrypt(uint8_t *data, int data_size, PNYX_CIPHER pNyxCipher)
+}  //  static int block_encrypt(uint8_t *data, int data_size, PCIPHER_BLOCK_STATE pCipherBlockState)
 
 
-int nyx_block_destructor(PNYX_CIPHER pNyxCipher)
+static int block_decrypt(uint8_t *data, int data_size, PCIPHER_BLOCK_STATE pCipherBlockState)
 
 
 {
 
 
-	(void)pNyxCipher;
+	return nyx_decrypt(data, data_size, pCipherBlockState->key, pCipherBlockState->keysize);
+
+
+}  //  static int block_decrypt(uint8_t *data, int data_size, PCIPHER_BLOCK_STATE pCipherBlockState)
+
+
+static int block_destructor(PCIPHER_BLOCK_STATE pCipherBlockState)
+
+
+{
+
+
+	(void)pCipherBlockState;
 	return 0;
 
 
-}  //  int nyx_block_destructor(PNYX_CIPHER pNyxCipher)
+}  //  static int block_destructor(PCIPHER_BLOCK_STATE pCipherBlockState)
 
+
+#define MODULE_NAME NYX
+#define BLOCK_SIZE 128
+
+
+#include <block_common.c>
 
