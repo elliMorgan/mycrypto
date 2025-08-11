@@ -22,6 +22,7 @@ int CIPHER_START_OPERATION(uint8_t *key, int keylen, PBLOCK_BASE_CIPHER *ppResul
 {
 
 
+	DEBUGSTATUS("Initializing cipher.\n");
 	PCIPHER_STATE_TYPE *pCipherStateType = (PCIPHER_STATE_TYPE*)ppResult;
 	PBLOCK_BASE_CIPHER blockBaseCipherPtr;
 
@@ -45,12 +46,14 @@ int CIPHER_ENCRYPT(PBLOCK_BASE_CIPHER pBlockBaseCipher, uint8_t *data, int datal
 {
 
 
+	DEBUGSTATUS("Encrypting\n");
 	for ( int i = 0; i<datalen; i+=pBlockBaseCipher->block_len )
 
 
 	{
 
 
+		DEBUGSTATUS("Encrypting block %d\n", (i/pBlockBaseCipher->block_len)+1);
 		int r;
 		if((r=block_encrypt(data, pBlockBaseCipher->block_len, &((PCIPHER_STATE_TYPE)pBlockBaseCipher)->cipherBlockState)))
 			return r;
@@ -58,6 +61,9 @@ int CIPHER_ENCRYPT(PBLOCK_BASE_CIPHER pBlockBaseCipher, uint8_t *data, int datal
 
 
 	}  //  for ( int i = 0; i<datalen; i+=pBlockBaseCipher->block_len )
+
+
+	DEBUGGOOD("Encrypted\n");
 
 
 	return 0;
@@ -70,6 +76,9 @@ int CIPHER_DECRYPT(PBLOCK_BASE_CIPHER pBlockBaseCipher, uint8_t *data, int datal
 
 
 {
+
+
+	DEBUGGOOD("Decrypting\n");
 
 
 	for ( int i = 0; i<datalen; i+=pBlockBaseCipher->block_len )
@@ -87,6 +96,9 @@ int CIPHER_DECRYPT(PBLOCK_BASE_CIPHER pBlockBaseCipher, uint8_t *data, int datal
 	}  //  for ( int i = 0; i<datalen; i+=pBlockBaseCipher->block_len )
 
 
+	DEBUGGOOD("Decrypted\n");
+
+
 	return 0;
 
 
@@ -99,6 +111,7 @@ int CIPHER_STOP_OPERATION(PBLOCK_BASE_CIPHER pBlockBaseCipher)
 {
 
 
+	DEBUGSTATUS("Destroying cipher.\n");
 	int r = block_destructor(&(((PCIPHER_STATE_TYPE)pBlockBaseCipher)->cipherBlockState));
 	free(pBlockBaseCipher);
 	return r;

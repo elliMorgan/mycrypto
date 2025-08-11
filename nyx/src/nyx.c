@@ -350,7 +350,6 @@ static int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 {
 
 
-	DEBUGSTATUS("Encrypting\n");
 	// PRINT_HEX(key, (long unsigned int)keysize);
 	if ( data_size != 128 )
 		return INVALID_DATALENGTH;
@@ -428,9 +427,6 @@ static int nyx_encrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 	}  //  for ( int r = 0; r < Nr; r++ )
 
 
-	DEBUGGOOD("Encrypted\n");
-
-
 	return 0;
 
 
@@ -443,8 +439,6 @@ static int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 {
 
 
-	DEBUGGOOD("Decrypting\n");
-	PRINT_HEX(key, (long unsigned int)keysize);
 	if ( data_size != 128 )
 		return INVALID_DATALENGTH;
 
@@ -514,7 +508,6 @@ static int nyx_decrypt(uint8_t *data, int data_size, uint8_t *key, int keysize)
 
 
 	}  //  for ( int r = Nr; r >= 0; r-- )
-	DEBUGGOOD("Decrypted\n");
 
 
 	// (void)data;
@@ -532,7 +525,6 @@ static int block_init(uint8_t *key, int keysize, PCIPHER_BLOCK_STATE pCipherBloc
 {
 
 
-	DEBUGSTATUS("Initializing nyx.\n");
 	pCipherBlockState->key = key;
 	pCipherBlockState->keysize = keysize;
 	return 0;

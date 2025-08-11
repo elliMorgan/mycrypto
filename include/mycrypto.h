@@ -1,5 +1,6 @@
 #ifndef MYCRYPTO_H
 #define MYCRYPTO_H
+#include <sys/random.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
