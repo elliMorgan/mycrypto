@@ -1,7 +1,7 @@
 #ifndef MODESOFOPERATION_H
 #define MODESOFOPERATION_H
 #include <mycrypto.h>
-
+#define MAX_BLOCK_LENGTH 128
 
 // typedef void(Encrypt)();
 
@@ -25,7 +25,7 @@ typedef struct
 {
 
 
-	uint8_t iv[16];
+	uint8_t iv[128];
 	PBLOCK_BASE_CIPHER pBlockBaseCipher;
 
 

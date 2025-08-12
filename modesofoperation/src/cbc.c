@@ -40,7 +40,7 @@ int CBC_init(PBLOCK_BASE_CIPHER pBaseCipher, uint8_t *iv, int iv_size, PCBC_CIPH
 
 	(*ppCbcCipher)->pBlockBaseCipher = pBaseCipher;
 	memcpy((*ppCbcCipher)->iv, iv, iv_size);
-	DEBUGGOOD("Initialized CBC\n");
+	DEBUGGOOD("Initialized CBC (%d block length)\n", (*ppCbcCipher)->pBlockBaseCipher->block_len);
 
 
 	return 0;
@@ -59,7 +59,7 @@ int CBC_encrypt(uint8_t *data, int datasize, PCBC_CIPHER pCbcCipher)
 
 
 	DEBUGSTATUS("Encrypting with CBC(block size %d bytes)\n", pCbcCipher->pBlockBaseCipher->block_len);
-	uint8_t iv[128];
+	uint8_t iv[MAX_BLOCK_LENGTH];
 	DEBUGSTATUS("Copying IV (%d bytes)\n", pCbcCipher->pBlockBaseCipher->block_len);
 	memcpy(iv, pCbcCipher->iv, pCbcCipher->pBlockBaseCipher->block_len);
 
@@ -102,7 +102,7 @@ int CBC_decrypt(uint8_t *data, int datasize, PCBC_CIPHER pCbcCipher)
 
 
 	DEBUGSTATUS("Decrypting with CBC(block size %d bytes)\n", pCbcCipher->pBlockBaseCipher->block_len);
-	uint8_t iv[128];
+	uint8_t iv[MAX_BLOCK_LENGTH];
 	DEBUGSTATUS("Copying IV (%d bytes)\n", pCbcCipher->pBlockBaseCipher->block_len);
 	memcpy(iv, pCbcCipher->iv, pCbcCipher->pBlockBaseCipher->block_len);
 
@@ -118,12 +118,14 @@ int CBC_decrypt(uint8_t *data, int datasize, PCBC_CIPHER pCbcCipher)
 	{
 
 
+		uint8_t tmp[MAX_BLOCK_LENGTH];
+		memcpy(tmp, data, pCbcCipher->pBlockBaseCipher->block_len);
 		int result = pCbcCipher->pBlockBaseCipher->decrypt(pCbcCipher->pBlockBaseCipher, data, pCbcCipher->pBlockBaseCipher->block_len);
 		if ( result )
 			return result;
 		for ( int j = 0; j < pCbcCipher->pBlockBaseCipher->block_len; j++ )
 			data[j]^=iv[j];
-		memcpy(iv, data, pCbcCipher->pBlockBaseCipher->block_len);
+		memcpy(iv, tmp, pCbcCipher->pBlockBaseCipher->block_len);
 		data+=pCbcCipher->pBlockBaseCipher->block_len;
 
 

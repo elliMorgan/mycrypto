@@ -12,6 +12,7 @@
 #include <utils.h>
 #include <nyx.h>
 #include <modesofoperation.h>
+#include <SHA256.h>
 
 
 #endif
