@@ -1,50 +1,28 @@
-OBJS=src/SHA256.o
-AR=ar
-ARFLAGS=rcs
-TARGET=libsha.a
-TESTOBJS=src/main.o
-TEST=test
-INCLUDE=../include
-CFLAGS=-I$(INCLUDE) -Werror -Wall -Wextra -Wpedantic
+TEST = SHA256
+TARGET = SHA256.a
+INCLUDE = include
+TESTOBJS = crypto/SHA256.o main/main.o utils/input.o
+OBJS = crypto/SHA256.o
+C = gcc
+CXX = g++
 
 
-.SILENT:
-all: fullclean $(TARGET) clean
-
-
-$(TEST): CFLAGS += -DDEBUG
-$(TEST): CFLAGS += -DTEST
-$(TEST): $(TESTOBJS)
-$(TEST): debug
-	echo Building $(TEST) $(CFLAGS)
-	gcc $(CFLAGS) -o $(TEST) $(TESTOBJS) -L. -lsha
-	strip --strip-all $(TEST)
+all: clean $(TEST) $(TARGET)
 
 
 $(TARGET): $(OBJS)
-# 	gcc -o $(TARGET) $(CFLAGS) $(OBJS)
-# 	strip --strip-all $(TARGET)
-	echo Building $(TARGET) from $(OBJS)
-	$(AR) $(ARFLAGS) $(TARGET) $(OBJS)
+	$(AR) rcs $(TARGET) $(OBJS)
 
 
-debug: CFLAGS += -DDEBUG
-debug: fullclean $(TARGET) clean
+$(TEST): $(TESTOBJS)
+	$(CXX) -m32 -Wall -Wextra -o $(TEST) $(TESTOBJS)
+	-strip --strip-all $(TEST)
 
 
-%.o: %.c
-	echo Compiling $@ from $<
-	gcc -c $(CFLAGS) -o $@ $<
+%.o: %.cpp
+	$(CXX) -m32 -c -o $@ $< -I $(INCLUDE)
 
 
 clean:
-	echo Removing $(TESTOBJS) $(OBJS)
-	-rm $(TESTOBJS)
-	-rm $(OBJS)
-
-
-fullclean: clean
-	echo Removing $(TEST) $(TARGET)
-	-rm $(TEST)
-	-rm $(TARGET)
+	-rm -rf $(TESTOBJS)
 
