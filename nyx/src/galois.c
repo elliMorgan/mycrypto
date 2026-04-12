@@ -25,6 +25,10 @@ uint64_t xtime64(uint64_t p)
 }  //  uint64_t xtime64(uint64_t p)
 
 
+
+// Addition in GF(64)
+
+
 uint64_t gmul64(uint64_t n1, uint64_t n2)
 
 
@@ -40,12 +44,8 @@ uint64_t gmul64(uint64_t n1, uint64_t n2)
 	{
 
 
-		if ( n2 & 1 )
-			accumulator^=n1;
-		uint64_t high_bit = n1 & 0x8000000000000000ULL;
-		n1<<=1;
-		if ( high_bit )
-			n1^=0x1B;
+		accumulator^=(n1 * (BITREAD(n2, 0)));
+		n1=((n1<<1)^(0x1B*(BITREAD(n1,63))));
 		n2>>=1;
 
 

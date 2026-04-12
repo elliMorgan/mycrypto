@@ -1,8 +1,8 @@
 TEST = SHA256
 TARGET = SHA256.a
-INCLUDE = include
-TESTOBJS = crypto/SHA256.o main/main.o utils/input.o
-OBJS = crypto/SHA256.o
+INCLUDE = ../include
+OBJS = src/SHA256.o
+TESTOBJS = $(OBJS) src/main.o
 C = gcc
 CXX = g++
 

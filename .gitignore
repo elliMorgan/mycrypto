@@ -7,4 +7,6 @@
 test
 libnyx.a
 scripts
+SHA256/shabyte*
+SHA256/shabyte*/*
 # SHA256
